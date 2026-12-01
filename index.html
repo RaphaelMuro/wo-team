@@ -91,9 +91,11 @@ h3{font-size:32px}
   .hero-grid{grid-template-columns:1fr}
   .seal{order:-1;width:min(220px,56vw)}
   .seal-ring{inset:-24px}
-  .belt-bar{width:46vw;gap:10px;padding-left:16px}
-  .belt-bar i{width:10px}
-  .belt-label{font-size:13px}
+  .belt-bar{width:36vw;gap:9px;padding-left:14px}
+  .belt-bar i{width:9px}
+  .belt-label{font-size:13px;line-height:1.35;max-width:calc(64vw - 40px)}
+  .belt-label .sep{display:none}
+  .belt-label b,.belt-label .rank{display:block}
 }
 
 section{padding:120px 0}
@@ -288,6 +290,22 @@ footer{padding:64px 0 40px;border-top:1px solid var(--line)}
 .socials svg{width:20px;height:20px}
 .copy{margin-top:40px;color:#6c6c68;font-size:13px}
 
+.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;max-height:88vh;overflow:auto;border:0;border-top:4px solid var(--red);border-radius:20px 20px 0 0;background:#000;color:var(--gi);padding:14px 24px calc(28px + env(safe-area-inset-bottom))}
+.sheet::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+.sheet[open]{animation:sheetUp .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#3a3a3a;margin:0 auto 18px}
+.sheet-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border:0;border-radius:50%;background:#222;color:#fff;cursor:pointer;display:grid;place-items:center}
+.sheet-close svg{width:20px;height:20px}
+.sheet svg.ico{width:42px;height:42px;stroke:var(--red);fill:none;stroke-width:1.6}
+.sheet h3{font-size:46px;margin:14px 0 12px;padding-right:48px}
+.sheet .lead{font-size:17px;color:#c9c9c4}
+.sheet ul{list-style:none;margin:22px 0 26px}
+.sheet li{padding:12px 0;border-bottom:1px solid var(--line);color:#d6d6d1;font-size:16px}
+.sheet li::before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);margin-right:12px;vertical-align:middle}
+.sheet .btn{width:100%;justify-content:center}
+body.sheet-open{overflow:hidden}
+
 .wa-float{position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .wa-float.show{transform:scale(1)}
 .wa-float svg{width:30px;height:30px;fill:#fff}
@@ -395,7 +413,7 @@ footer{padding:64px 0 40px;border-top:1px solid var(--line)}
     </div>
   </div>
   <div class="belt" role="img" aria-label="Faixa preta com três graus, a graduação do professor Wagner Oliveira">
-    <span class="belt-label"><b>Prof. Wagner Oliveira</b> · faixa preta 3º grau</span>
+    <span class="belt-label"><b>Prof. Wagner Oliveira</b><span class="sep"> · </span><span class="rank">faixa preta 3º grau</span></span>
     <div class="belt-bar"><i></i><i></i><i></i></div>
   </div>
 </header>
@@ -507,6 +525,11 @@ footer{padding:64px 0 40px;border-top:1px solid var(--line)}
       </button>
     </div>
     <div class="mod-detail" id="modDetail" aria-live="polite"><div><div class="inner" id="modInner"></div></div></div>
+    <dialog class="sheet" id="modSheet" aria-labelledby="sheetTitle">
+      <div class="grab"></div>
+      <button class="sheet-close" id="sheetClose" aria-label="Fechar"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="sheetBody"></div>
+    </dialog>
   </div>
 </section>
 
@@ -700,21 +723,38 @@ const MODS = {
   judo:{t:"Judô", d:"A base da luta em pé. Desenvolve equilíbrio, postura e quedas limpas, e melhora muito o jogo de quem compete no jiu-jitsu.", l:["Ukemi (saber cair com segurança)","Pegadas e desequilíbrios","Projeções clássicas"]}
 };
 const modBtns = document.querySelectorAll(".mod"), modDetail = document.getElementById("modDetail"), modInner = document.getElementById("modInner");
+const sheet = document.getElementById("modSheet"), sheetBody = document.getElementById("sheetBody");
+const isPhone = matchMedia("(max-width:900px)");
+function pickMod(v){
+  const r = [...document.querySelectorAll('input[name="mod"]')].find(i=>i.value===v);
+  if(r){ r.checked = true; updateMsg(); }
+}
+function closeSheet(){ if(sheet.open) sheet.close(); }
+sheet.addEventListener("close", ()=>document.body.classList.remove("sheet-open"));
+sheet.addEventListener("click", e=>{ if(e.target===sheet) closeSheet(); });
+document.getElementById("sheetClose").addEventListener("click", closeSheet);
 modBtns.forEach(b=>b.addEventListener("click", ()=>{
+  const m = MODS[b.dataset.k];
+  if(isPhone.matches && sheet.showModal){
+    sheetBody.innerHTML = b.querySelector("svg").outerHTML.replace("<svg", '<svg class="ico"') +
+      `<h3 id="sheetTitle">${m.t}</h3><p class="lead">${m.d}</p>
+      <ul>${m.l.map(i=>`<li>${i}</li>`).join("")}</ul>
+      <a class="btn btn-red" href="#aula" data-pick="${m.t}">Quero uma aula de ${m.t.toLowerCase()}</a>`;
+    sheetBody.querySelector("[data-pick]").addEventListener("click", e=>{ pickMod(e.currentTarget.dataset.pick); closeSheet(); });
+    document.body.classList.add("sheet-open");
+    sheet.showModal();
+    sheet.scrollTop = 0;
+    return;
+  }
   const already = b.getAttribute("aria-expanded")==="true";
   modBtns.forEach(x=>x.setAttribute("aria-expanded","false"));
   if(already){ modDetail.classList.remove("open"); return; }
   b.setAttribute("aria-expanded","true");
-  const m = MODS[b.dataset.k];
   modInner.innerHTML = `<div><h3 style="font-size:48px;margin-bottom:16px">${m.t}</h3><p class="lead">${m.d}</p>
     <a class="btn btn-red" style="margin-top:24px" href="#aula" data-pick="${m.t}">Quero fazer uma aula de ${m.t.toLowerCase()}</a></div>
     <ul>${m.l.map(i=>`<li>${i}</li>`).join("")}</ul>`;
   modDetail.classList.add("open");
-  modInner.querySelector("[data-pick]").addEventListener("click", e=>{
-    const v = e.currentTarget.dataset.pick;
-    const r = [...document.querySelectorAll('input[name="mod"]')].find(i=>i.value===v);
-    if(r){ r.checked = true; updateMsg(); }
-  });
+  modInner.querySelector("[data-pick]").addEventListener("click", e=>pickMod(e.currentTarget.dataset.pick));
 }));
 
 const BELTS = [
