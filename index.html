@@ -567,6 +567,7 @@ body.sheet-open{overflow:hidden}
       <button class="chip" aria-pressed="true" data-f="all">Todas</button>
       <button class="chip" aria-pressed="false" data-f="jj">Jiu-jitsu</button>
       <button class="chip" aria-pressed="false" data-f="def">Defesa pessoal</button>
+      <button class="chip" aria-pressed="false" data-f="judo">Judô</button>
     </div>
     <div class="day-tabs" id="dayTabs" role="tablist" aria-label="Dia da semana"></div>
     <div class="sched" id="sched"></div>
@@ -668,7 +669,7 @@ body.sheet-open{overflow:hidden}
         <dl>
           <div><dt>Endereço</dt><dd>Av. Espírito Santo, 571 – Centro<br>Divinópolis – MG, 35500-030</dd></div>
           <div><dt>WhatsApp</dt><dd><a href="https://wa.me/553791958938" target="_blank" rel="noopener">(37) 99195-8938</a></dd></div>
-          <div><dt>Treinos</dt><dd>Segunda a quinta à noite<br>Sábado às 9h</dd></div>
+          <div><dt>Treinos</dt><dd>Segunda a quinta à noite<br>Sábado a partir das 9h</dd></div>
         </dl>
         <a class="btn btn-red" href="https://www.google.com/maps/dir/?api=1&destination=Escola+Pantera+Negra+Wagner+Oliveira+Divin%C3%B3polis" target="_blank" rel="noopener">Traçar rota</a>
       </div>
@@ -790,7 +791,7 @@ const DEF = [{h:"19:00",m:"def",t:"Defesa pessoal"}];
 const JJ = [{h:"18:30",m:"jj",t:"Jiu-jitsu"},{h:"20:00",m:"jj",t:"Jiu-jitsu"}];
 // m:"any" aparece em todos os filtros
 const SEX = [{h:"A confirmar",m:"any",t:"Consulte pelo WhatsApp"}];
-const SAB = [{h:"09:00",m:"any",t:"Aula de sábado",s:"Confirme a modalidade pelo WhatsApp"}];
+const SAB = [{h:"09:00",m:"judo",t:"Judô"},{h:"10:00",m:"jj",t:"Jiu-jitsu"}];
 const SCHEDULE = {Seg:DEF, Ter:JJ, Qua:DEF, Qui:JJ, Sex:SEX, Sáb:SAB};
 const sched = document.getElementById("sched"), dayTabs = document.getElementById("dayTabs");
 const todayIdx = new Date().getDay()-1;
@@ -849,7 +850,8 @@ form.addEventListener("submit", e=>{
   const d = new Date(), wd = d.getDay(), h = d.getHours();
   const el = document.getElementById("openNow");
   const now = h*60 + d.getMinutes(), def = wd===1||wd===3, jj = wd===2||wd===4;
-  if(wd===6 && now < 9*60) el.textContent = "Hoje tem aula às 9h.";
+  if(wd===6 && now < 9*60) el.textContent = "Hoje tem judô às 9h e jiu-jitsu às 10h.";
+  else if(wd===6 && now < 10*60) el.textContent = "Hoje ainda tem jiu-jitsu às 10h.";
   if(def && now < 19*60) el.textContent = "Hoje tem treino de defesa pessoal às 19h.";
   if(jj && now < 18*60+30) el.textContent = "Hoje tem treino de jiu-jitsu às 18h30 e às 20h.";
   else if(jj && now < 20*60) el.textContent = "Hoje ainda tem treino de jiu-jitsu às 20h.";
