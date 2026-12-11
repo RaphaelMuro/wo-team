@@ -170,9 +170,9 @@ section{padding:120px 0}
 @media (max-width:520px){.mods{grid-template-columns:1fr}.mod{border-right:0;border-bottom:1px solid var(--line)}.mod h3{font-size:32px}}
 
 .journey-belt{display:flex;gap:8px;height:84px}
-.jb{flex:1;min-width:0;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;position:relative;transition:flex .45s cubic-bezier(.6,0,.2,1)}
+.jb{flex:1;min-width:0;container-type:inline-size;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;position:relative;transition:flex .45s cubic-bezier(.6,0,.2,1)}
 .jb[aria-selected="true"]{flex:2.6}
-.jb span{position:absolute;left:14px;bottom:10px;font:800 18px var(--display);color:rgba(255,255,255,.85)}
+.jb span{position:absolute;z-index:1;left:clamp(8px,12cqw,14px);bottom:10px;font:800 18px var(--display);font-size:clamp(11px,20cqw,18px);white-space:nowrap;color:rgba(255,255,255,.85)}
 .jb.white span{color:#555}
 .jb.white{background:var(--b-white);box-shadow:inset 0 0 0 1px #a9a9a2}
 .jb.yellow{background:var(--b-yellow)}
@@ -181,9 +181,9 @@ section{padding:120px 0}
 .jb.purple{background:var(--b-purple)}
 .jb.brown{background:var(--b-brown)}
 .jb.black{background:#000}
-.jb.black::after{content:"";position:absolute;right:12%;top:0;bottom:0;width:24%;max-width:72px;background:var(--red)}
+.jb.black::after{content:"";position:absolute;right:8%;top:0;bottom:0;width:18%;max-width:60px;background:var(--red)}
 .jb.coral7{background:linear-gradient(90deg,var(--red) 20%,#000 20% 40%,var(--red) 40% 60%,#000 60% 80%,var(--red) 80%)}
-.jb.coral7 span,.jb.coral span{left:8px;bottom:8px;padding:2px 6px;border-radius:2px}
+.jb.coral7 span,.jb.coral span{left:clamp(4px,8cqw,10px);bottom:8px;padding:2px 5px;border-radius:2px}
 .jb.coral7 span{background:#000;color:#fff}
 .jb.coral{background:linear-gradient(90deg,var(--red) 20%,#fff 20% 40%,var(--red) 40% 60%,#fff 60% 80%,var(--red) 80%)}
 .jb.red{background:var(--red)}
@@ -199,8 +199,6 @@ section{padding:120px 0}
 @media (max-width:800px){
   .journey-belt{height:70px;gap:4px}
   .jb:not([aria-selected="true"]) span{visibility:hidden}
-  .jb span{font-size:0;white-space:nowrap}
-  .jb[aria-selected="true"] span{font-size:16px}
   .journey-panel{grid-template-columns:1fr;gap:20px}
 }
 
