@@ -207,7 +207,7 @@ section{padding:120px 0}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
 .chip{font:600 15px var(--body);padding:10px 18px;border-radius:30px;border:1.5px solid #444;background:transparent;color:#cfcfca;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--gi);color:#000;border-color:var(--gi)}
-.sched{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.sched{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .day{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:0}
 .day h4{font:800 24px var(--display);padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 .day.today h4{background:var(--red);color:#fff}
@@ -217,6 +217,7 @@ section{padding:120px 0}
 .slot time{font:800 22px/1 var(--display);display:block}
 .slot b{display:block;font-size:15px;margin-top:6px}
 .slot small{color:#8f8f8a;font-size:13px}
+.slot[data-m="any"]{border-color:#9A9A95}
 .slot[data-m="jj"]{border-color:var(--gi)}
 .slot[data-m="kids"]{border-color:#F1C232}
 .slot[data-m="def"]{border-color:var(--red)}
@@ -231,7 +232,7 @@ section{padding:120px 0}
   .day-tabs{display:flex!important}
 }
 .day-tabs{display:none;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
-.day-tabs button{flex:1;min-width:52px;font:800 18px var(--display);padding:12px 0;background:#111;border:1px solid var(--line);color:#bbb;border-radius:4px;cursor:pointer}
+.day-tabs button{flex:1;min-width:40px;font:800 18px var(--display);padding:12px 0;background:#111;border:1px solid var(--line);color:#bbb;border-radius:4px;cursor:pointer}
 .day-tabs button[aria-selected="true"]{background:var(--gi);color:#000}
 
 .wins{display:grid;grid-template-columns:1.2fr .8fr;gap:0;border-top:2px solid #000}
@@ -667,7 +668,7 @@ body.sheet-open{overflow:hidden}
         <dl>
           <div><dt>Endereço</dt><dd>Av. Espírito Santo, 571 – Centro<br>Divinópolis – MG, 35500-030</dd></div>
           <div><dt>WhatsApp</dt><dd><a href="https://wa.me/553791958938" target="_blank" rel="noopener">(37) 99195-8938</a></dd></div>
-          <div><dt>Treinos</dt><dd>Segunda a quinta, à noite</dd></div>
+          <div><dt>Treinos</dt><dd>Segunda a quinta à noite<br>Sábado às 9h</dd></div>
         </dl>
         <a class="btn btn-red" href="https://www.google.com/maps/dir/?api=1&destination=Escola+Pantera+Negra+Wagner+Oliveira+Divin%C3%B3polis" target="_blank" rel="noopener">Traçar rota</a>
       </div>
@@ -784,15 +785,18 @@ beltBtns.forEach((b,i)=>{
 });
 showBelt(0);
 
-const DAYS = ["Seg","Ter","Qua","Qui"];
+const DAYS = ["Seg","Ter","Qua","Qui","Sex","Sáb"];
 const DEF = [{h:"19:00",m:"def",t:"Defesa pessoal"}];
 const JJ = [{h:"18:30",m:"jj",t:"Jiu-jitsu"},{h:"20:00",m:"jj",t:"Jiu-jitsu"}];
-const SCHEDULE = {Seg:DEF, Ter:JJ, Qua:DEF, Qui:JJ};
+// m:"any" aparece em todos os filtros
+const SEX = [{h:"A confirmar",m:"any",t:"Consulte pelo WhatsApp"}];
+const SAB = [{h:"09:00",m:"any",t:"Aula de sábado",s:"Confirme a modalidade pelo WhatsApp"}];
+const SCHEDULE = {Seg:DEF, Ter:JJ, Qua:DEF, Qui:JJ, Sex:SEX, Sáb:SAB};
 const sched = document.getElementById("sched"), dayTabs = document.getElementById("dayTabs");
 const todayIdx = new Date().getDay()-1;
 let curFilter = "all";
 sched.innerHTML = DAYS.map((d,i)=>`<div class="day${i===todayIdx?" today":""}" data-d="${i}"><h4>${d}</h4>${
-  SCHEDULE[d].map(s=>`<div class="slot" data-m="${s.m}"><time>${s.h}</time><b>${s.t}</b></div>`).join("")}</div>`).join("");
+  SCHEDULE[d].map(s=>`<div class="slot" data-m="${s.m}"><time>${s.h}</time><b>${s.t}</b>${s.s?`<small>${s.s}</small>`:""}</div>`).join("")}</div>`).join("");
 dayTabs.innerHTML = DAYS.map((d,i)=>`<button role="tab" data-d="${i}">${d}</button>`).join("");
 function pickDay(i){
   sched.querySelectorAll(".day").forEach(el=>el.classList.toggle("show", +el.dataset.d===i));
@@ -804,7 +808,7 @@ document.getElementById("filters").addEventListener("click", e=>{
   const c = e.target.closest(".chip"); if(!c) return;
   curFilter = c.dataset.f;
   document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed", x===c));
-  sched.querySelectorAll(".slot").forEach(s=>s.classList.toggle("hide", curFilter!=="all" && s.dataset.m!==curFilter));
+  sched.querySelectorAll(".slot").forEach(s=>s.classList.toggle("hide", curFilter!=="all" && s.dataset.m!=="any" && s.dataset.m!==curFilter));
 });
 
 const QUOTES = [
@@ -845,6 +849,7 @@ form.addEventListener("submit", e=>{
   const d = new Date(), wd = d.getDay(), h = d.getHours();
   const el = document.getElementById("openNow");
   const now = h*60 + d.getMinutes(), def = wd===1||wd===3, jj = wd===2||wd===4;
+  if(wd===6 && now < 9*60) el.textContent = "Hoje tem aula às 9h.";
   if(def && now < 19*60) el.textContent = "Hoje tem treino de defesa pessoal às 19h.";
   if(jj && now < 18*60+30) el.textContent = "Hoje tem treino de jiu-jitsu às 18h30 e às 20h.";
   else if(jj && now < 20*60) el.textContent = "Hoje ainda tem treino de jiu-jitsu às 20h.";
